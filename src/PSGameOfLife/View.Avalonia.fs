@@ -15,9 +15,8 @@ open System.Runtime.InteropServices
 open System.Threading.Tasks
 
 open PSGameOfLife.Core
-#if DEBUG || SHOW_FPS
+open PSGameOfLife
 open PSGameOfLife.Diagnostics
-#endif
 
 #nowarn "9"
 
@@ -269,7 +268,7 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
             | :? OperationCanceledException when ct.IsCancellationRequested -> return ()
             | ex ->
 #if DEBUG || SHOW_FPS
-                printfn "Error occurred in DispatcherOperation: %s" ex.Message
+                GuiLog.WriteLine(sprintf "Error occurred in DispatcherOperation: %s" ex.Message)
 #endif
                 return raise ex
         }
@@ -281,7 +280,7 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
         __.CanResize <- false
         __.Content <- stack
 #if DEBUG || SHOW_FPS
-        printfn "Starting PSGameOfLife with board size %d x %d" (int board.Column) (int board.Row)
+        GuiLog.WriteLine(sprintf "Starting PSGameOfLife with board size %d x %d" (int board.Column) (int board.Row))
 #endif
 
     member __.StartLoop() : Task =
@@ -294,18 +293,18 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
 
     override __.OnClosed(e: EventArgs) =
 #if DEBUG || SHOW_FPS
-        stdout.WriteLine "Start Closed PSGameOfLife."
+        GuiLog.WriteLine "Start Closed PSGameOfLife."
 #endif
         cts.Cancel()
         base.OnClosed(e)
 #if DEBUG || SHOW_FPS
-        stdout.WriteLine "Closed PSGameOfLife."
+        GuiLog.WriteLine "Closed PSGameOfLife."
 #endif
 
     override __.OnKeyDown(e: Input.KeyEventArgs) =
         if e.Key = Input.Key.Q then
 #if DEBUG || SHOW_FPS
-            stdout.WriteLine "Quitting PSGameOfLife."
+            GuiLog.WriteLine "Quitting PSGameOfLife."
 #endif
             e.Handled <- true
             Dispatcher.UIThread.Post(System.Action(requestShutdown), DispatcherPriority.Input)
@@ -356,9 +355,10 @@ type Screen(cellSize: int, col: int, row: int) =
     interface IDisposable with
         member __.Dispose() =
 #if DEBUG || SHOW_FPS
-            printfn "Disposing Screen with size %d x %d" col row
-#endif
+            GuiLog.WriteLine(sprintf "Disposing Screen with size %d x %d" col row)
+#else
             ()
+#endif
 
     member __.CellSize = cellSize
     member __.Column = LanguagePrimitives.Int32WithMeasure<col> col
