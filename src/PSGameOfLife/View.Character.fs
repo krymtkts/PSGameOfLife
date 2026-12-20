@@ -3,9 +3,7 @@ module PSGameOfLife.View.Character
 open System
 
 open PSGameOfLife.Core
-#if DEBUG || SHOW_FPS
-open PSGameOfLife.Diagnostics
-#endif
+open PSGameOfLife
 #nowarn "9"
 
 open System.Collections.Concurrent
@@ -99,14 +97,9 @@ type Renderer(screen: Screen) =
 
     member __.Render(board: Board) =
         let pos = screen.GetCursorPosition()
-        let info = $"#Press Q to quit. Board: %d{board.Column} x %d{board.Row}"
-#if DEBUG
-        // NOTE: additional info for debugging.
-        let info = $"%s{info} Position: %A{pos} Diff: %d{screen.Diff}"
-#endif
-#if DEBUG || SHOW_FPS
-        let info = $"%s{info} FPS: %.2f{FpsCounter.get ()}"
-#endif
+        let mutable info = $"#Press Q to quit. Board: %d{board.Column} x %d{board.Row}"
+        ConsoleDiagnostics.AppendPosition(&info, pos, screen.Diff)
+        ConsoleDiagnostics.AppendFps(&info)
         info |> screen.WriteLine
 
         $"#Generation: %10d{board.Generation} Living: %10d{board.Lives}"
