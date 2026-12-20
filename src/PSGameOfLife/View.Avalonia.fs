@@ -267,9 +267,7 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
             with
             | :? OperationCanceledException when ct.IsCancellationRequested -> return ()
             | ex ->
-#if DEBUG || SHOW_FPS
                 GuiLog.WriteLine(sprintf "Error occurred in DispatcherOperation: %s" ex.Message)
-#endif
                 return raise ex
         }
 
@@ -279,9 +277,7 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
         __.Height <- float height + Main.statusRowHeight * 2.0
         __.CanResize <- false
         __.Content <- stack
-#if DEBUG || SHOW_FPS
         GuiLog.WriteLine(sprintf "Starting PSGameOfLife with board size %d x %d" (int board.Column) (int board.Row))
-#endif
 
     member __.StartLoop() : Task =
         match loopTask with
@@ -292,20 +288,14 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
             task
 
     override __.OnClosed(e: EventArgs) =
-#if DEBUG || SHOW_FPS
         GuiLog.WriteLine "Start Closed PSGameOfLife."
-#endif
         cts.Cancel()
         base.OnClosed(e)
-#if DEBUG || SHOW_FPS
         GuiLog.WriteLine "Closed PSGameOfLife."
-#endif
 
     override __.OnKeyDown(e: Input.KeyEventArgs) =
         if e.Key = Input.Key.Q then
-#if DEBUG || SHOW_FPS
             GuiLog.WriteLine "Quitting PSGameOfLife."
-#endif
             e.Handled <- true
             Dispatcher.UIThread.Post(System.Action(requestShutdown), DispatcherPriority.Input)
 
@@ -354,11 +344,7 @@ type Screen(cellSize: int, col: int, row: int) =
 
     interface IDisposable with
         member __.Dispose() =
-#if DEBUG || SHOW_FPS
             GuiLog.WriteLine(sprintf "Disposing Screen with size %d x %d" col row)
-#else
-            ()
-#endif
 
     member __.CellSize = cellSize
     member __.Column = LanguagePrimitives.Int32WithMeasure<col> col
