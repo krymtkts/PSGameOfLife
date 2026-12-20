@@ -15,9 +15,8 @@ open System.Runtime.InteropServices
 open System.Threading.Tasks
 
 open PSGameOfLife.Core
-#if DEBUG || SHOW_FPS
+open PSGameOfLife
 open PSGameOfLife.Diagnostics
-#endif
 
 #nowarn "9"
 
@@ -268,9 +267,7 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
             with
             | :? OperationCanceledException when ct.IsCancellationRequested -> return ()
             | ex ->
-#if DEBUG || SHOW_FPS
-                printfn "Error occurred in DispatcherOperation: %s" ex.Message
-#endif
+                GuiLog.WriteLine(sprintf "Error occurred in DispatcherOperation: %s" ex.Message)
                 return raise ex
         }
 
@@ -280,9 +277,7 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
         __.Height <- float height + Main.statusRowHeight * 2.0
         __.CanResize <- false
         __.Content <- stack
-#if DEBUG || SHOW_FPS
-        printfn "Starting PSGameOfLife with board size %d x %d" (int board.Column) (int board.Row)
-#endif
+        GuiLog.WriteLine(sprintf "Starting PSGameOfLife with board size %d x %d" (int board.Column) (int board.Row))
 
     member __.StartLoop() : Task =
         match loopTask with
@@ -293,20 +288,14 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
             task
 
     override __.OnClosed(e: EventArgs) =
-#if DEBUG || SHOW_FPS
-        stdout.WriteLine "Start Closed PSGameOfLife."
-#endif
+        GuiLog.WriteLine "Start Closed PSGameOfLife."
         cts.Cancel()
         base.OnClosed(e)
-#if DEBUG || SHOW_FPS
-        stdout.WriteLine "Closed PSGameOfLife."
-#endif
+        GuiLog.WriteLine "Closed PSGameOfLife."
 
     override __.OnKeyDown(e: Input.KeyEventArgs) =
         if e.Key = Input.Key.Q then
-#if DEBUG || SHOW_FPS
-            stdout.WriteLine "Quitting PSGameOfLife."
-#endif
+            GuiLog.WriteLine "Quitting PSGameOfLife."
             e.Handled <- true
             Dispatcher.UIThread.Post(System.Action(requestShutdown), DispatcherPriority.Input)
 
@@ -355,10 +344,7 @@ type Screen(cellSize: int, col: int, row: int) =
 
     interface IDisposable with
         member __.Dispose() =
-#if DEBUG || SHOW_FPS
-            printfn "Disposing Screen with size %d x %d" col row
-#endif
-            ()
+            GuiLog.WriteLine(sprintf "Disposing Screen with size %d x %d" col row)
 
     member __.CellSize = cellSize
     member __.Column = LanguagePrimitives.Int32WithMeasure<col> col
