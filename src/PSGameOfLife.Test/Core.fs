@@ -440,6 +440,56 @@ let testsAvalonia =
                     Expect.isTrue "Q shutdown should close the window" closed
                     Expect.isTrue "Q shutdown should cancel the token" cancelled)
 
+                headlessTest "FPS overlay follows the build configuration" (fun session ->
+                    let overlayTexts =
+                        dispatchAsync session (fun () ->
+                            task {
+                                use cts = new CancellationTokenSource()
+                                let window = new MainWindow(1, headlessBoard, cts, fun () -> ())
+                                let keepAlive = new Avalonia.Controls.Window()
+                                keepAlive.Show()
+                                window.Show()
+                                let loopTask = window.StartLoop()
+
+                                let texts =
+                                    try
+                                        runPendingJobs ()
+
+                                        let stack =
+                                            match window.Content with
+                                            | :? Controls.StackPanel as stack -> stack
+                                            | _ -> failtest "expected the game layout"
+
+                                        stack.Children
+                                        |> Seq.choose (function
+                                            | :? Controls.Canvas as canvas -> Some canvas.Children
+                                            | _ -> None)
+                                        |> Seq.collect id
+                                        |> Seq.choose (function
+                                            | :? Controls.TextBlock as label -> Some label.Text
+                                            | _ -> None)
+                                        |> Seq.toList
+                                    finally
+                                        window.Close()
+
+                                try
+                                    do! loopTask
+                                    return texts
+                                finally
+                                    keepAlive.Close()
+                            })
+
+#if DEBUG || SHOW_FPS
+                    match overlayTexts with
+                    | [ text ] ->
+                        let text = text |> Option.ofObj |> Option.defaultValue ""
+                        Expect.isTrue "overlay should display FPS" (text.StartsWith("FPS: ", StringComparison.Ordinal))
+                    | _ -> failtest "expected one FPS overlay"
+#else
+                    Expect.isEmpty "normal Release should have no overlay label" overlayTexts
+#endif
+                )
+
                 headlessTest "game loop task completes after window close" (fun session ->
                     let cancelled =
                         dispatchAsync session (fun () ->

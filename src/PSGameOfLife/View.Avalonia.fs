@@ -16,7 +16,6 @@ open System.Threading.Tasks
 
 open PSGameOfLife.Core
 open PSGameOfLife
-open PSGameOfLife.Diagnostics
 
 #nowarn "9"
 
@@ -211,16 +210,6 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
 
         image.Source <- wb
 
-#if DEBUG || SHOW_FPS
-        let fpsText =
-            let tb =
-                TextBlock(Foreground = Brushes.Yellow, Background = SolidColorBrush(Color.Parse("#80000000")))
-
-            Canvas.SetTop(tb, 0.0)
-            Canvas.SetRight(tb, 0.0)
-            tb.SetValue(Canvas.ZIndexProperty, 100) |> ignore
-            tb
-#endif
         let canvas = Canvas(Width = float width, Height = float height)
         let stack = StackPanel()
 
@@ -228,9 +217,8 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
         status2 |> stack.Children.Add
         image |> canvas.Children.Add
         canvas |> stack.Children.Add
-#if DEBUG || SHOW_FPS
-        fpsText |> canvas.Children.Add
-#endif
+        GuiFpsOverlay.Overlay.Attach canvas
+
         let shortcutInfo column row =
             $"#Press Q to quit. Board: %d{column} x %d{row}"
 
@@ -239,9 +227,8 @@ type MainWindow(cellSize: int, board: Board, cts: Threading.CancellationTokenSou
             status2.Text <- $"#Generation: {board.Generation, 10} Living: {board.Lives, 10}"
             renderBoard wb
             image.InvalidateVisual()
-#if DEBUG || SHOW_FPS
-            fpsText.Text <- $"FPS: %.2f{FpsCounter.get ()}"
-#endif
+            GuiFpsOverlay.Overlay.Update canvas
+
         stack, updateUI
 
     let loop board =

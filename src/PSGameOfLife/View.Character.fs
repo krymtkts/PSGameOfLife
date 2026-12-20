@@ -1,11 +1,11 @@
 module PSGameOfLife.View.Character
 
 open System
+open System.Globalization
+open System.Text
 
 open PSGameOfLife.Core
-#if DEBUG || SHOW_FPS
-open PSGameOfLife.Diagnostics
-#endif
+open PSGameOfLife
 #nowarn "9"
 
 open System.Collections.Concurrent
@@ -92,6 +92,9 @@ let inline toSymbol cell =
     | Live -> 'X'
 
 type Renderer(screen: Screen) =
+    // NOTE: FSharp.Compiler.Service can report FS0001 for the two aligned interpolation holes.
+    static let statusFormat = CompositeFormat.Parse("#Generation: {0,10} Living: {1,10}")
+
     let partitioner = Partitioner.Create(0, int screen.Row)
 
     let lineBuffers =
@@ -99,17 +102,12 @@ type Renderer(screen: Screen) =
 
     member __.Render(board: Board) =
         let pos = screen.GetCursorPosition()
-        let info = $"#Press Q to quit. Board: %d{board.Column} x %d{board.Row}"
-#if DEBUG
-        // NOTE: additional info for debugging.
-        let info = $"%s{info} Position: %A{pos} Diff: %d{screen.Diff}"
-#endif
-#if DEBUG || SHOW_FPS
-        let info = $"%s{info} FPS: %.2f{FpsCounter.get ()}"
-#endif
+        let mutable info = $"#Press Q to quit. Board: %d{board.Column} x %d{board.Row}"
+        ConsoleDiagnostics.AppendPosition(&info, pos, screen.Diff)
+        ConsoleDiagnostics.AppendFps(&info)
         info |> screen.WriteLine
 
-        $"#Generation: %10d{board.Generation} Living: %10d{board.Lives}"
+        String.Format<int, int>(CultureInfo.InvariantCulture, statusFormat, board.Generation, board.Lives)
         |> screen.WriteLine
 
         screen.EmptyWriteLine()
