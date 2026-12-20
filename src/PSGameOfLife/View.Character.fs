@@ -1,6 +1,8 @@
 module PSGameOfLife.View.Character
 
 open System
+open System.Globalization
+open System.Text
 
 open PSGameOfLife.Core
 open PSGameOfLife
@@ -90,6 +92,9 @@ let inline toSymbol cell =
     | Live -> 'X'
 
 type Renderer(screen: Screen) =
+    // NOTE: FSharp.Compiler.Service can report FS0001 for the two aligned interpolation holes.
+    static let statusFormat = CompositeFormat.Parse("#Generation: {0,10} Living: {1,10}")
+
     let partitioner = Partitioner.Create(0, int screen.Row)
 
     let lineBuffers =
@@ -102,7 +107,7 @@ type Renderer(screen: Screen) =
         ConsoleDiagnostics.AppendFps(&info)
         info |> screen.WriteLine
 
-        $"#Generation: %10d{board.Generation} Living: %10d{board.Lives}"
+        String.Format<int, int>(CultureInfo.InvariantCulture, statusFormat, board.Generation, board.Lives)
         |> screen.WriteLine
 
         screen.EmptyWriteLine()
