@@ -1,5 +1,9 @@
 # PSGameOfLife
 
+[![PowerShell Gallery version](https://img.shields.io/powershellgallery/v/PSGameOfLife)](https://www.powershellgallery.com/packages/PSGameOfLife)
+[![PowerShell Gallery downloads](https://img.shields.io/powershellgallery/dt/PSGameOfLife)](https://www.powershellgallery.com/packages/PSGameOfLife)
+![CI status](https://github.com/krymtkts/PSGameOfLife/actions/workflows/ci.yml/badge.svg)
+[![codecov](https://codecov.io/gh/krymtkts/PSGameOfLife/graph/badge.svg)](https://codecov.io/gh/krymtkts/PSGameOfLife)
 ![Top Language](https://img.shields.io/github/languages/top/krymtkts/PSGameOfLife?color=%23b845fc)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
