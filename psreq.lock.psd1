@@ -5,7 +5,7 @@
     }
     'PSKeepAChangelogTools' = @{
         'Repository' = 'PSGallery'
-        'Version' = '0.2.0'
+        'Version' = '0.3.0'
     }
     'PSScriptAnalyzer' = @{
         'Repository' = 'PSGallery'
@@ -13,6 +13,6 @@
     }
     'psake' = @{
         'Repository' = 'PSGallery'
-        'Version' = '5.0.4'
+        'Version' = '5.0.5'
     }
 }
