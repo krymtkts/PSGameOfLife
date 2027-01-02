@@ -115,6 +115,12 @@
             # ReleaseNotes of this module
 
             ReleaseNotes = @'
+## [0.0.5] - 2027-01-02
+
+### Fixed
+
+- Fix console mode hanging after GUI shutdown due to synchronization context capture.
+
 ## [0.0.4] - 2026-11-15
 
 ### Changed
@@ -134,26 +140,6 @@
 ### Changed
 
 - Update bundled `FSharp.Core` from 10.0.101 to 10.1.301 for F# 10.1 assembly support.
-
-## [0.0.2] - 2025-07-27
-
-### Added
-
-- Add Avalonia-based GUI mode for `Start-GameOfLife` with the `-GuiMode` switch.
-- Add `-CellSize`, `-Width`, and `-Height` parameters to configure GUI cell size and board dimensions.
-- Add GUI status text that displays board dimensions and generation information.
-- Add a `Q` keyboard shortcut to close GUI mode on supported platforms.
-
-### Changed
-
-- Improve CUI and GUI rendering performance.
-- Update documentation to describe GUI mode, screenshots, and Linux exit behavior.
-
-### Fixed
-
-- Fix next generation calculation.
-- Improve GUI update cancellation and window responsiveness.
-- Disable the GUI `Q` keyboard shortcut on Linux to avoid leaving the window open after exit.
 
 Full CHANGELOG: https://github.com/krymtkts/PSGameOfLife/blob/main/CHANGELOG.md
 '@
